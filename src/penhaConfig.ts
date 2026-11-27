@@ -67,15 +67,55 @@ export function buildWhatsAppNegotiationUrl(customMessage?: string): string {
   )}`;
 }
 
+// Coordenada exclusiva da câmera do Street View posicionada na pista da Av. Antônio J. Tavares
+// bem em frente à fachada principal do Mercado Vila (evitando snap para rua lateral)
+export interface StreetViewCameraPreset {
+  id: 'frente' | 'esquina';
+  label: string;
+  coords: LatLngPoint;
+  heading: number;
+  pitch: number;
+  fov: number;
+}
+
+export const MERCADO_VILA_STREET_VIEW_CAMERA: StreetViewCameraPreset = {
+  id: 'frente',
+  label: 'Frente Mercado',
+  coords: {
+    lat: -26.770775,
+    lng: -48.643605,
+  },
+  heading: 320,
+  pitch: 0,
+  fov: 80,
+};
+
+export const MERCADO_VILA_STREET_VIEW_PRESETS: readonly StreetViewCameraPreset[] = [
+  MERCADO_VILA_STREET_VIEW_CAMERA,
+  {
+    id: 'esquina',
+    label: 'Vista Esquina / Marcenaria',
+    coords: {
+      lat: -26.770821,
+      lng: -48.643814,
+    },
+    heading: 32,
+    pitch: 0,
+    fov: 80,
+  },
+] as const;
+
 // Links oficiais travados nas coordenadas exatas e Place ID do Mercado Vila
 export function getGoogleMapsPlaceUrl(): string {
   const { lat, lng } = MERCADO_VILA_PROPERTY.coords;
   return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}&query_place_id=${MERCADO_VILA_PROPERTY.placeId}`;
 }
 
-export function getGoogleMapsStreetViewUrl(heading = 210): string {
-  const { lat, lng } = MERCADO_VILA_PROPERTY.coords;
-  return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}&heading=${Math.round(heading)}&pitch=4`;
+export function getGoogleMapsStreetViewUrl(
+  preset: Pick<StreetViewCameraPreset, 'coords' | 'heading' | 'pitch' | 'fov'> = MERCADO_VILA_STREET_VIEW_CAMERA
+): string {
+  const { coords, heading, pitch, fov } = preset;
+  return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${coords.lat},${coords.lng}&heading=${Math.round(heading)}&pitch=${Math.round(pitch)}&fov=${Math.round(fov)}`;
 }
 
 /**

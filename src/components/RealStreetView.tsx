@@ -2,6 +2,9 @@ import React, { useState, useCallback } from 'react';
 import { ExternalLink, RotateCcw } from 'lucide-react';
 import {
   MERCADO_VILA_PROPERTY,
+  MERCADO_VILA_STREET_VIEW_CAMERA,
+  MERCADO_VILA_STREET_VIEW_PRESETS,
+  StreetViewCameraPreset,
   getGoogleMapsPlaceUrl,
   getGoogleMapsStreetViewUrl,
 } from '../penhaConfig';
@@ -11,11 +14,9 @@ interface RealStreetViewProps {
   compact?: boolean;
 }
 
-const DEFAULT_HEADING = 210;
-
-function buildStreetViewEmbedUrl(heading = DEFAULT_HEADING): string {
-  const { lat, lng } = MERCADO_VILA_PROPERTY.coords;
-  return `https://maps.google.com/maps?layer=c&cbll=${lat},${lng}&cbp=12,${heading},0,0,4&hl=pt-BR&output=svembed`;
+function buildStreetViewEmbedUrl(preset: StreetViewCameraPreset): string {
+  const { lat, lng } = preset.coords;
+  return `https://maps.google.com/maps?layer=c&cbll=${lat},${lng}&cbp=12,${preset.heading},0,0,${preset.pitch}&hl=pt-BR&output=svembed`;
 }
 
 function buildSatelliteEmbedUrl(): string {
@@ -28,16 +29,35 @@ export const RealStreetView: React.FC<RealStreetViewProps> = ({
   compact = false,
 }) => {
   const [embedMode, setEmbedMode] = useState<'streetview' | 'satellite'>('streetview');
+  const [activePresetId, setActivePresetId] = useState<StreetViewCameraPreset['id']>(
+    MERCADO_VILA_STREET_VIEW_CAMERA.id
+  );
   const [reloadKey, setReloadKey] = useState<number>(1);
   const [loaded, setLoaded] = useState<boolean>(false);
 
+  const activePreset =
+    MERCADO_VILA_STREET_VIEW_PRESETS.find((p) => p.id === activePresetId) ??
+    MERCADO_VILA_STREET_VIEW_CAMERA;
+
   const iframeSrc =
     embedMode === 'streetview'
-      ? buildStreetViewEmbedUrl(DEFAULT_HEADING)
+      ? buildStreetViewEmbedUrl(activePreset)
       : buildSatelliteEmbedUrl();
 
   const handleResetView = useCallback(() => {
+    setActivePresetId(MERCADO_VILA_STREET_VIEW_CAMERA.id);
     setLoaded(false);
+    setReloadKey((k) => k + 1);
+  }, []);
+
+  const handleSelectPreset = useCallback((presetId: StreetViewCameraPreset['id']) => {
+    setEmbedMode('streetview');
+    setActivePresetId((prev) => {
+      if (prev !== presetId) {
+        setLoaded(false);
+      }
+      return presetId;
+    });
     setReloadKey((k) => k + 1);
   }, []);
 
@@ -53,7 +73,7 @@ export const RealStreetView: React.FC<RealStreetViewProps> = ({
   return (
     <div className={`relative overflow-hidden bg-[#0D0D10] ${className}`}>
       <iframe
-        key={`${embedMode}-${reloadKey}`}
+        key={`${embedMode}-${activePreset.id}-${reloadKey}`}
         src={iframeSrc}
         title="Fachada Real — Mercado Vila (Av. Antônio J. Tavares, 155 - Centro, Penha - SC)"
         loading="lazy"
@@ -67,15 +87,15 @@ export const RealStreetView: React.FC<RealStreetViewProps> = ({
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-[#0D0D10]/90 text-center px-6">
           <div className="w-7 h-7 rounded-full border-2 border-[#D4AF37]/25 border-t-[#D4AF37] animate-spin mb-3" />
           <p className="text-xs font-medium text-[#E7E5E0]">
-            Carregando visualização real da fachada
+            Carregando fachada na Av. Antônio J. Tavares, 155
           </p>
           <p className="text-[11px] font-mono tabular-nums text-[#A8A29E] mt-1">
-            {MERCADO_VILA_PROPERTY.coords.lat}, {MERCADO_VILA_PROPERTY.coords.lng}
+            {activePreset.coords.lat}, {activePreset.coords.lng} · {activePreset.heading}°
           </p>
         </div>
       )}
 
-      {/* Barra flutuante discreta de controles */}
+      {/* Barra flutuante superior direita */}
       <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
         {!compact && (
           <div className="inline-flex items-center p-0.5 rounded-md bg-[#09090B]/85 border border-white/15 backdrop-blur-sm">
@@ -107,7 +127,7 @@ export const RealStreetView: React.FC<RealStreetViewProps> = ({
         <button
           type="button"
           onClick={handleResetView}
-          title="Recarregar ângulo frontal da fachada do Mercado Vila"
+          title="Alinhar câmera na Av. Antônio J. Tavares de frente para o Mercado Vila"
           className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#09090B]/85 hover:bg-[#16161B] border border-white/15 text-[#F8F6F0] text-[11px] font-medium backdrop-blur-sm transition-colors cursor-pointer whitespace-nowrap"
         >
           <RotateCcw className="w-3 h-3 text-[#D4AF37]" />
@@ -117,7 +137,7 @@ export const RealStreetView: React.FC<RealStreetViewProps> = ({
         <a
           href={
             embedMode === 'streetview'
-              ? getGoogleMapsStreetViewUrl(DEFAULT_HEADING)
+              ? getGoogleMapsStreetViewUrl(activePreset)
               : getGoogleMapsPlaceUrl()
           }
           target="_blank"
@@ -129,6 +149,29 @@ export const RealStreetView: React.FC<RealStreetViewProps> = ({
           <span className="hidden sm:inline">Abrir 360°</span>
         </a>
       </div>
+
+      {/* Botões rápidos de ajuste fino de ângulo na Av. Antônio J. Tavares */}
+      {embedMode === 'streetview' && (
+        <div className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1 p-1 rounded-md bg-[#09090B]/85 border border-white/15 backdrop-blur-sm">
+          {MERCADO_VILA_STREET_VIEW_PRESETS.map((preset) => {
+            const isActive = preset.id === activePreset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => handleSelectPreset(preset.id)}
+                className={`px-2 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  isActive
+                    ? 'bg-[#D4AF37] text-[#09090B] font-semibold'
+                    : 'text-[#D6D3CD] hover:text-[#F8F6F0] hover:bg-white/10'
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };
