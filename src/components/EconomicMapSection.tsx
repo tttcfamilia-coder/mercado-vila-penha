@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
-import { ExternalLink, Layers, MapPin, X } from 'lucide-react';
+import { ExternalLink, Info, Layers, MapPin, X } from 'lucide-react';
 import {
   ECONOMIC_MAP_POIS,
   EconomicPoi,
@@ -95,6 +95,7 @@ export const EconomicMapSection: React.FC<EconomicMapSectionProps> = ({
   const [mapMode, setMapMode] = useState<MapLayerMode>('hybrid');
   const [mapReady, setMapReady] = useState<boolean>(false);
   const [selectedPoiId, setSelectedPoiId] = useState<string>('mercado-vila');
+  const [mobilePoiInfoOpen, setMobilePoiInfoOpen] = useState<boolean>(false);
 
   const visiblePois = useMemo(() => {
     if (category === 'all') return pois;
@@ -279,14 +280,14 @@ export const EconomicMapSection: React.FC<EconomicMapSectionProps> = ({
             />
 
             {/* Alternador de camada de mapa */}
-            <div className="absolute top-3 left-3 z-10 flex items-center gap-1 p-1 rounded-lg bg-[#09090B]/88 backdrop-blur-md border border-white/15">
-              <Layers className="w-3.5 h-3.5 text-[#D4AF37] ml-1.5 mr-1" />
+            <div className="absolute top-3 left-3 z-10 flex items-center gap-0.5 md:gap-1 p-1 rounded-lg bg-[#09090B]/88 backdrop-blur-md border border-white/15">
+              <Layers className="w-3.5 h-3.5 text-[#D4AF37] ml-1 md:ml-1.5 mr-0.5 md:mr-1" />
               {(['hybrid', 'satellite', 'roadmap'] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => setMapMode(mode)}
-                  className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-2 md:px-2.5 py-1 rounded text-[10px] md:text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                     mapMode === mode
                       ? 'bg-white/15 text-[#F8F6F0]'
                       : 'text-[#A8A29E] hover:text-[#F8F6F0]'
@@ -301,9 +302,53 @@ export const EconomicMapSection: React.FC<EconomicMapSectionProps> = ({
               ))}
             </div>
 
-            {/* Cartão contextual do polo selecionado */}
+            {/* MOBILE (< md): Mapa limpo por padrão + botão discreto "Info" */}
+            {selectedPoi && !mobilePoiInfoOpen && (
+              <button
+                type="button"
+                onClick={() => setMobilePoiInfoOpen(true)}
+                aria-label="Ver informações do ponto selecionado"
+                className="md:hidden absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#09090B]/88 hover:bg-[#16161B] backdrop-blur-md border border-[#D4AF37]/45 text-[#F8F6F0] text-xs font-medium shadow-lg cursor-pointer"
+              >
+                <Info className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <span>Info</span>
+              </button>
+            )}
+
+            {selectedPoi && mobilePoiInfoOpen && (
+              <div className="md:hidden absolute bottom-3 left-3 right-3 z-10 rounded-lg bg-[#09090B]/94 backdrop-blur-md border border-[#D4AF37]/40 p-3.5 shadow-2xl">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-[#D4AF37]">
+                      {selectedPoi.categoryLabel} · {selectedPoi.distanceLabel}
+                    </p>
+                    <p className="text-sm font-semibold text-[#F8F6F0] mt-0.5">
+                      {selectedPoi.name}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMobilePoiInfoOpen(false)}
+                    aria-label="Fechar detalhes do polo"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white/10 text-[#F8F6F0] text-[11px] font-medium cursor-pointer shrink-0"
+                  >
+                    <X className="w-3 h-3" />
+                    <span>Fechar</span>
+                  </button>
+                </div>
+                <p className="text-xs text-[#C8C3BA] mt-1 leading-snug">
+                  {selectedPoi.highlight}
+                </p>
+                <p className="text-[11px] font-mono text-[#78716C] mt-1.5 tabular-nums">
+                  {selectedPoi.coords.lat.toFixed(5)},{' '}
+                  {selectedPoi.coords.lng.toFixed(5)} · {selectedPoi.driveOrWalkNote}
+                </p>
+              </div>
+            )}
+
+            {/* DESKTOP (>= md): Cartão contextual do polo selecionado preservado intacto */}
             {selectedPoi && (
-              <div className="absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-sm z-10 rounded-lg bg-[#09090B]/92 backdrop-blur-md border border-[#D4AF37]/40 p-3.5 shadow-2xl">
+              <div className="hidden md:block absolute bottom-3 left-3 max-w-sm z-10 rounded-lg bg-[#09090B]/92 backdrop-blur-md border border-[#D4AF37]/40 p-3.5 shadow-2xl">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-[10px] font-mono uppercase tracking-wider text-[#D4AF37]">

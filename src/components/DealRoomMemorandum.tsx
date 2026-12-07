@@ -274,7 +274,7 @@ export const DealRoomMemorandum: React.FC<DealRoomMemorandumProps> = ({
     setFormError(null);
     const fullMessage = [
       `Olá! Sou ${trimmedName} (${investorProfile}).`,
-      `Tenho interesse no ativo Mercado Vila — Av. Antônio J. Tavares, 155, Centro, Penha/SC (900 m² · R$ 4.500.000,00).`,
+      `Tenho interesse no ativo Mercado Vila (Av. Antônio J. Tavares, 155, Centro, Penha/SC · 900 m² · R$ 4.500.000,00).`,
       `Estrutura de proposta simulada: ${composedProposalSummary}.`,
       `Contato: ${investorPhone.trim()}.`,
       notes.trim() ? `Observações: ${notes.trim()}` : '',
@@ -288,7 +288,7 @@ export const DealRoomMemorandum: React.FC<DealRoomMemorandumProps> = ({
 
   return (
     <div className="min-h-screen w-full bg-[#09090B] text-[#F8F6F0]">
-      {/* TOP BAR CONTRACT — EXATAMENTE 3 ZONAS EM UMA LINHA */}
+      {/* TOP BAR CONTRACT: EXATAMENTE 3 ZONAS EM UMA LINHA */}
       <header className="sticky top-0 z-30 bg-[#09090B]/92 backdrop-blur-md border-b border-white/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
           {/* Zona 1: Brand wordmark único */}
@@ -349,7 +349,7 @@ export const DealRoomMemorandum: React.FC<DealRoomMemorandumProps> = ({
       </header>
 
       <main>
-        {/* SEÇÃO 01: HERO EXECUTIVO — SATÉLITE REAL ULTRA-ZOOM + STREET VIEW REAL (ZERO FOTOS FALSAS) */}
+        {/* SEÇÃO 01: HERO EXECUTIVO: SATÉLITE REAL ULTRA-ZOOM + STREET VIEW REAL (ZERO FOTOS FALSAS) */}
         <section id="ativo" className="pt-12 sm:pt-16 pb-16 sm:pb-20">
           <div className="max-w-7xl mx-auto px-5 sm:px-8">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
@@ -375,7 +375,7 @@ export const DealRoomMemorandum: React.FC<DealRoomMemorandumProps> = ({
                   Terreno urbano consolidado no Centro (não é área beira-mar nem
                   edifício pronto) composto pelo Mercado Vila no térreo, casa
                   estruturada no pavimento superior e marcenaria anexa já locada
-                  garantindo Zero Carry Cost — a apenas 300 m da Prefeitura e da
+                  garantindo Zero Carry Cost, a apenas 300 m da Prefeitura e da
                   Orla Central.
                 </p>
               </div>
@@ -445,7 +445,7 @@ export const DealRoomMemorandum: React.FC<DealRoomMemorandumProps> = ({
               {(heroMediaMode === 'split' || heroMediaMode === 'satellite') && (
                 <div className="relative rounded-xl overflow-hidden border border-white/12 bg-[#0D0D10] h-[380px] sm:h-[440px]">
                   <HeroSatelliteMap />
-                  <div className="pointer-events-none absolute bottom-3 left-3 z-10 px-3 py-1.5 rounded-md bg-[#09090B]/88 border border-white/12 text-[11px] font-mono tabular-nums text-[#E7E5E0]">
+                  <div className="hidden md:block pointer-events-none absolute bottom-3 left-3 z-10 px-3 py-1.5 rounded-md bg-[#09090B]/88 border border-white/12 text-[11px] font-mono tabular-nums text-[#E7E5E0]">
                     Satélite Real 3D (ArcGIS World Imagery) · Polígono 900 m²
                   </div>
                 </div>
@@ -454,7 +454,7 @@ export const DealRoomMemorandum: React.FC<DealRoomMemorandumProps> = ({
               {(heroMediaMode === 'split' || heroMediaMode === 'streetview') && (
                 <div className="relative rounded-xl overflow-hidden border border-white/12 bg-[#0D0D10] h-[380px] sm:h-[440px]">
                   <RealStreetView className="w-full h-full" />
-                  <div className="pointer-events-none absolute bottom-3 left-3 z-10 px-3 py-1.5 rounded-md bg-[#09090B]/88 border border-white/12 text-[11px] font-mono text-[#E7E5E0]">
+                  <div className="hidden md:block pointer-events-none absolute top-3 left-3 z-10 px-3 py-1.5 rounded-md bg-[#09090B]/88 border border-white/12 text-[11px] font-mono text-[#E7E5E0]">
                     Street View Real · Fachada Mercado Vila (Av. Antônio J. Tavares, 155)
                   </div>
                 </div>
@@ -657,7 +657,7 @@ export const DealRoomMemorandum: React.FC<DealRoomMemorandumProps> = ({
                 </h2>
                 <p className="text-sm sm:text-base text-[#C8C3BA] leading-relaxed mt-4">
                   Proprietário analisa propostas objetivas em dinheiro ou
-                  composição parcial estruturada dentro dos limites abaixo —
+                  composição parcial estruturada dentro dos limites abaixo,
                   evitando desgaste de mesa e acelerando o fechamento.
                 </p>
 

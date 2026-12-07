@@ -36,7 +36,7 @@ export interface EconomicPoi {
 }
 
 // =============================================================================
-// ATIVO IMOBILIÁRIO — COORDENADAS GPS EXATAS E TRAVADAS (SEM GEOCODING POR TEXTO)
+// ATIVO IMOBILIÁRIO: COORDENADAS GPS EXATAS E TRAVADAS (SEM GEOCODING POR TEXTO)
 // =============================================================================
 export const MERCADO_VILA_PROPERTY = {
   name: 'Mercado Vila',
@@ -181,7 +181,7 @@ export function getPropertyParcelPolygon(): Array<{
 }
 
 // =============================================================================
-// ROTEIRO OBRIGATÓRIO DO VOO DE DRONE 3D — 8 PARADAS COM COORDENADAS VERIFICADAS
+// ROTEIRO OBRIGATÓRIO DO VOO DE DRONE 3D: 8 PARADAS COM COORDENADAS VERIFICADAS
 // MapLibre GL 3D + Esri ArcGIS World Imagery (zero chave / zero cobrança)
 // =============================================================================
 export const DRONE_STOPS: DroneStop[] = [
@@ -313,7 +313,7 @@ export const DRONE_STOPS: DroneStop[] = [
     stepLabel: '08',
     shortLabel: 'Mercado Vila',
     category: 'Pouso Final no Ativo',
-    title: 'Mercado Vila — Av. Antônio J. Tavares, 155',
+    title: 'Mercado Vila · Av. Antônio J. Tavares, 155',
     subtitle: '900 m² em frente ao centro comercial e bancos · Zero Carry Cost',
     description:
       'Mergulho aéreo exatamente sobre o terreno de 900 m² (Mercado térreo + Casa superior + Marcenaria anexa locada). Coordenada oficial: -26.7706744, -48.6437108.',

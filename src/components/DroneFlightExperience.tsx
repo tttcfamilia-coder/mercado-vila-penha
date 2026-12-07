@@ -12,12 +12,15 @@ import {
   Building2,
   Compass,
   ExternalLink,
+  Eye,
+  Info,
   Layers,
   MapPin,
   Pause,
   Play,
   SkipBack,
   SkipForward,
+  X,
 } from 'lucide-react';
 import {
   DRONE_STOPS,
@@ -130,6 +133,8 @@ export const DroneFlightExperience: React.FC<DroneFlightExperienceProps> = ({
   const [mapMode, setMapMode] = useState<'hybrid' | 'satellite'>('hybrid');
   const [stopProgress, setStopProgress] = useState<number>(0);
   const [showLandingFacade, setShowLandingFacade] = useState<boolean>(false);
+  const [mobileInfoOpen, setMobileInfoOpen] = useState<boolean>(false);
+  const [mobileFacadeOpen, setMobileFacadeOpen] = useState<boolean>(false);
 
   const currentStop = stops[currentIndex] ?? stops[0];
   const distanceLabel = useMemo(
@@ -155,6 +160,9 @@ export const DroneFlightExperience: React.FC<DroneFlightExperienceProps> = ({
       setStopRunToken((t) => t + 1);
       setStopProgress(0);
       setShowLandingFacade(safeIdx === stops.length - 1);
+      if (safeIdx !== stops.length - 1) {
+        setMobileFacadeOpen(false);
+      }
     },
     [stops.length]
   );
@@ -414,6 +422,7 @@ export const DroneFlightExperience: React.FC<DroneFlightExperienceProps> = ({
     setStopProgress(0);
     if (!isFinalLanding) {
       setShowLandingFacade(false);
+      setMobileFacadeOpen(false);
     }
 
     const timer = window.setInterval(() => {
@@ -489,18 +498,18 @@ export const DroneFlightExperience: React.FC<DroneFlightExperienceProps> = ({
       {/* Vinheta cinematográfica sutil para legibilidade absoluta do HUD */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#09090B]/85 via-[#09090B]/40 to-transparent z-10"
+        className="pointer-events-none absolute inset-x-0 top-0 h-20 md:h-28 bg-gradient-to-b from-[#09090B]/80 via-[#09090B]/30 to-transparent z-10"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#09090B]/92 via-[#09090B]/55 to-transparent z-10"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 md:h-56 bg-gradient-to-t from-[#09090B]/88 via-[#09090B]/40 to-transparent z-10"
       />
 
       {/* BARRA SUPERIOR DO VOO PANORÂMICO */}
-      <header className="absolute top-0 inset-x-0 z-30 px-4 sm:px-8 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <header className="absolute top-0 inset-x-0 z-30 px-3 sm:px-8 py-3 sm:py-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <span className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#F8F6F0] whitespace-nowrap shrink-0">
+            <span className="font-display text-lg sm:text-2xl font-semibold tracking-tight text-[#F8F6F0] whitespace-nowrap shrink-0">
               Mercado Vila
             </span>
             <span
@@ -545,16 +554,17 @@ export const DroneFlightExperience: React.FC<DroneFlightExperienceProps> = ({
             <button
               type="button"
               onClick={onEnterDealRoom}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#09090B] text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-[0_8px_28px_rgba(212,175,55,0.28)]"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg bg-[#D4AF37] hover:bg-[#E5C158] text-[#09090B] text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-[0_8px_28px_rgba(212,175,55,0.28)]"
             >
-              <span>Pular Voo e Ver Proposta</span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">Pular Voo e Ver Proposta</span>
+              <span className="sm:hidden">Ver Proposta</span>
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* PAINEL DE TRANSIÇÃO NA PARADA 8 (POUSO FINAL NA FRENTE DO MERCADO VILA COM STREET VIEW REAL) */}
+      {/* PAINEL DE TRANSIÇÃO NA PARADA 8 (DESKTOP, comportamento intacto) */}
       <AnimatePresence>
         {currentStop.isFinalLanding && showLandingFacade && (
           <motion.div
@@ -562,7 +572,7 @@ export const DroneFlightExperience: React.FC<DroneFlightExperienceProps> = ({
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: 20 }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute top-20 right-4 sm:right-8 z-30 w-[calc(100vw-2rem)] sm:w-[440px] lg:w-[500px] rounded-xl overflow-hidden bg-[#0D0D11]/95 backdrop-blur-md border border-[#D4AF37]/45 shadow-[0_24px_70px_rgba(0,0,0,0.78)]"
+            className="hidden md:block absolute top-20 right-4 sm:right-8 z-30 w-[440px] lg:w-[500px] rounded-xl overflow-hidden bg-[#0D0D11]/95 backdrop-blur-md border border-[#D4AF37]/45 shadow-[0_24px_70px_rgba(0,0,0,0.78)]"
           >
             <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2">
               <div className="min-w-0">
@@ -584,11 +594,11 @@ export const DroneFlightExperience: React.FC<DroneFlightExperienceProps> = ({
               </a>
             </div>
 
-            <div className="h-[220px] sm:h-[260px] w-full">
+            <div className="h-[260px] w-full">
               <RealStreetView compact className="w-full h-full" />
             </div>
 
-            <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#09090C]">
+            <div className="p-4 flex items-center justify-between gap-3 bg-[#09090C]">
               <div className="text-xs text-[#C8C3BA]">
                 <span className="text-[#F8F6F0] font-semibold">900 m²</span> ·
                 Mercado + Casa + Marcenaria Locada ·{' '}
@@ -609,9 +619,246 @@ export const DroneFlightExperience: React.FC<DroneFlightExperienceProps> = ({
         )}
       </AnimatePresence>
 
-      {/* HUD CINEMATOGRÁFICO INFERIOR + BARRA DE PROGRESSO DAS 8 PARADAS */}
-      <div className="absolute inset-x-0 bottom-0 z-30 px-4 sm:px-8 pb-4 sm:pb-6 pointer-events-none">
-        <div className="max-w-7xl mx-auto flex flex-col gap-3">
+      {/* PAINEL DE FACHADA SOB DEMANDA NO MOBILE (aberto apenas ao clicar em "360°") */}
+      <AnimatePresence>
+        {currentStop.isFinalLanding && mobileFacadeOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.25 }}
+            className="md:hidden fixed inset-x-3 bottom-16 z-40 rounded-xl overflow-hidden bg-[#0D0D11]/96 backdrop-blur-md border border-[#D4AF37]/45 shadow-[0_24px_70px_rgba(0,0,0,0.85)]"
+          >
+            <div className="px-3.5 py-2.5 border-b border-white/10 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] font-mono text-[#D4AF37]">
+                  FACHADA REAL · STREET VIEW 360°
+                </p>
+                <p className="text-xs font-semibold text-[#F8F6F0] truncate">
+                  Mercado Vila · Av. Antônio J. Tavares, 155
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileFacadeOpen(false)}
+                aria-label="Fechar fachada"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/10 text-[#F8F6F0] text-[11px] font-medium cursor-pointer shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Fechar</span>
+              </button>
+            </div>
+
+            <div className="h-[220px] w-full">
+              <RealStreetView compact className="w-full h-full" />
+            </div>
+
+            <div className="p-3 flex items-center justify-between gap-2 bg-[#09090C]">
+              <span className="text-[11px] text-[#C8C3BA] truncate">
+                <strong className="text-[#F8F6F0]">900 m²</strong> ·{' '}
+                <span className="font-mono text-[#D4AF37]">R$ 4,5M</span>
+              </span>
+              <button
+                type="button"
+                onClick={onEnterDealRoom}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#D4AF37] text-[#09090B] text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Building2 className="w-3.5 h-3.5" />
+                <span>Abrir Memorando</span>
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* HUD CINEMATOGRÁFICO INFERIOR */}
+      <div className="absolute inset-x-0 bottom-0 z-30 px-3 md:px-8 pb-3 md:pb-6 pointer-events-none">
+        {/* MOBILE (< md): Mapa 100% limpo por padrão; textos apenas ao tocar em "Info" */}
+        <div className="md:hidden flex flex-col gap-2">
+          <AnimatePresence>
+            {mobileInfoOpen && (
+              <motion.div
+                key={`mobile-info-${currentStop.id}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 10 }}
+                transition={{ duration: 0.22 }}
+                className="pointer-events-auto w-full max-h-[58vh] overflow-y-auto rounded-xl bg-[#0D0D11]/95 backdrop-blur-md border border-[#D4AF37]/40 shadow-[0_20px_50px_rgba(0,0,0,0.82)] p-4"
+              >
+                <div className="flex items-start justify-between gap-3 mb-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono tabular-nums text-[#D4AF37]">
+                      <span>
+                        Parada {currentStop.stepLabel} / 0{stops.length}
+                      </span>
+                      <span aria-hidden="true" className="text-white/25">
+                        ·
+                      </span>
+                      <span className="font-sans text-[#C8C3BA]">
+                        {currentStop.category}
+                      </span>
+                    </div>
+                    <h1 className="font-display text-xl font-semibold text-[#F8F6F0] leading-tight mt-1">
+                      {currentStop.title}
+                    </h1>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMobileInfoOpen(false)}
+                    aria-label="Fechar detalhes da parada"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/16 text-[#F8F6F0] text-xs font-medium cursor-pointer shrink-0"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>Fechar</span>
+                  </button>
+                </div>
+
+                <p className="text-xs text-[#D6D3CD] leading-relaxed">
+                  {currentStop.description}
+                </p>
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono tabular-nums text-[#A8A29E]">
+                  <span className="inline-flex items-center gap-1 text-[#F2D57E]">
+                    <Compass className="w-3 h-3 text-[#D4AF37]" />
+                    {distanceLabel}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-[#D4AF37]" />
+                    {currentStop.coords.lat.toFixed(5)},{' '}
+                    {currentStop.coords.lng.toFixed(5)}
+                  </span>
+                </div>
+
+                {/* Navegação rápida entre paradas dentro do drawer */}
+                <div className="mt-3 pt-3 border-t border-white/10 grid grid-cols-4 gap-1.5">
+                  {stops.map((stop, idx) => {
+                    const isCurrent = idx === currentIndex;
+                    return (
+                      <button
+                        key={stop.id}
+                        type="button"
+                        onClick={() => {
+                          handleJumpToStop(idx);
+                          setMobileInfoOpen(false);
+                        }}
+                        className={`px-2 py-1.5 rounded-md text-left transition-colors cursor-pointer ${
+                          isCurrent
+                            ? 'bg-[#D4AF37] text-[#09090B] font-semibold'
+                            : 'bg-white/[0.05] text-[#C8C3BA] hover:bg-white/10'
+                        }`}
+                      >
+                        <div className="text-[10px] font-mono leading-none opacity-80">
+                          {stop.stepLabel}
+                        </div>
+                        <div className="text-[10px] truncate mt-0.5">
+                          {stop.shortLabel}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Barra compacta inferior no mobile (controles essenciais + botão Info discreto) */}
+          <div className="pointer-events-auto rounded-xl overflow-hidden bg-[#0D0D11]/88 backdrop-blur-md border border-white/14 shadow-[0_12px_32px_rgba(0,0,0,0.65)]">
+            <div className="h-[2px] w-full bg-white/10">
+              <div
+                className="h-full bg-gradient-to-r from-[#B89228] via-[#D4AF37] to-[#F2D57E] transition-[width] duration-75 ease-linear"
+                style={{ width: `${Math.max(4, stopProgress * 100)}%` }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-1.5 px-2 py-1.5">
+              <div className="flex items-center gap-0.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handlePrevStop}
+                  disabled={currentIndex <= 0}
+                  aria-label="Parada anterior"
+                  className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-[#D6D3CD] hover:text-[#F8F6F0] hover:bg-white/10 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+                >
+                  <SkipBack className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleTogglePause}
+                  aria-label={isPaused ? 'Iniciar voo' : 'Pausar voo'}
+                  className="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/16 text-[#F8F6F0] cursor-pointer"
+                >
+                  {isPaused ? (
+                    <Play className="w-3.5 h-3.5 fill-current text-[#D4AF37]" />
+                  ) : (
+                    <Pause className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextStop}
+                  aria-label={
+                    currentIndex === stops.length - 1
+                      ? 'Abrir Deal Room'
+                      : 'Avançar parada'
+                  }
+                  className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-[#D6D3CD] hover:text-[#F8F6F0] hover:bg-white/10 cursor-pointer"
+                >
+                  <SkipForward className="w-3.5 h-3.5 text-[#D4AF37]" />
+                </button>
+              </div>
+
+              <div className="min-w-0 flex-1 px-1 flex items-center gap-1.5 text-[11px]">
+                <span className="font-mono tabular-nums text-[#D4AF37] font-semibold shrink-0">
+                  {currentStop.stepLabel}/0{stops.length}
+                </span>
+                <span className="text-[#F8F6F0] font-medium truncate">
+                  {currentStop.shortLabel}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1 shrink-0">
+                {currentStop.isFinalLanding && showLandingFacade && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileInfoOpen(false);
+                      setMobileFacadeOpen((v) => !v);
+                    }}
+                    className={`h-8 px-2.5 inline-flex items-center gap-1 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      mobileFacadeOpen
+                        ? 'bg-[#D4AF37] border-[#D4AF37] text-[#09090B] font-semibold'
+                        : 'bg-white/[0.06] border-[#D4AF37]/45 text-[#F2D57E]'
+                    }`}
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>360°</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileFacadeOpen(false);
+                    setMobileInfoOpen((v) => !v);
+                  }}
+                  aria-expanded={mobileInfoOpen}
+                  aria-label="Ver informações da parada"
+                  className={`h-8 px-2.5 inline-flex items-center gap-1 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    mobileInfoOpen
+                      ? 'bg-[#D4AF37] border-[#D4AF37] text-[#09090B] font-semibold'
+                      : 'bg-white/[0.06] border-white/15 text-[#F8F6F0]'
+                  }`}
+                >
+                  <Info className="w-3.5 h-3.5 text-current" />
+                  <span>Info</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* DESKTOP (>= md): HUD cinematográfico completo preservado intacto */}
+        <div className="hidden md:flex max-w-7xl mx-auto flex-col gap-3">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
             {/* Cartão informativo da parada atual */}
             <AnimatePresence mode="wait">
