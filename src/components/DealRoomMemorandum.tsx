@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import {
   ArrowUpRight,
-  CheckCircle2,
   Compass,
   ExternalLink,
   MessageCircle,
@@ -20,11 +19,6 @@ import {
   createMapLibreSatelliteStyle,
 } from '../lib/maplibreStyles';
 import { RealStreetView } from './RealStreetView';
-import {
-  PropertyModuleId,
-  PropertyXRayBlueprint,
-  ThesisTechnicalDiagram,
-} from './ArchitecturalDiagrams';
 import { EconomicMapSection } from './EconomicMapSection';
 
 interface DealRoomMemorandumProps {
@@ -129,8 +123,8 @@ const HeroSatelliteMap: React.FC = () => {
   return <div ref={containerRef} className="w-full h-full" />;
 };
 
-const ASSET_MODULES: Array<{
-  id: PropertyModuleId;
+const EXISTING_STRUCTURES: Array<{
+  id: string;
   index: string;
   title: string;
   subtitle: string;
@@ -140,79 +134,29 @@ const ASSET_MODULES: Array<{
   {
     id: 'mercado',
     index: '01',
-    title: 'Mercado Vila · Pavimento Térreo',
+    title: 'Mercado Vila (Pavimento Térreo)',
     subtitle: 'Frente direta para a Av. Antônio J. Tavares, 155',
-    role: 'Operação comercial consolidada',
+    role: 'Operação comercial ativa',
     details:
-      'Salão comercial de alta visibilidade no principal corredor bancário e varejista do Centro de Penha. Acesso plano para clientes, carga e descarga, posicionado a 300 m da Prefeitura e da Orla Central.',
+      'Salão comercial ativo com frente direta para a Av. Antônio J. Tavares, 155, no eixo bancário e comercial do Centro de Penha, a 300 m da Prefeitura e da Orla Central.',
   },
   {
     id: 'casa',
     index: '02',
-    title: 'Residência Superior · 2º Pavimento',
-    subtitle: 'Estrutura completa sobre a laje comercial',
-    role: 'Moradia executiva ou conversão corporativa',
+    title: 'Casa Superior (2º Pavimento)',
+    subtitle: 'Construída sobre a laje comercial',
+    role: 'Residência completa',
     details:
-      'Casa ampla no pavimento superior que pode atender moradia do operador, sede administrativa da operação ou ser convertida em consultórios, escritórios contábeis/jurídicos ou locação independente.',
+      'Residência completa construída sobre a laje comercial, integrando o conjunto edificado no terreno urbano de 900 m².',
   },
   {
     id: 'marcenaria',
     index: '03',
-    title: 'Marcenaria Anexa Locada',
-    subtitle: 'Contrato de locação em vigor dentro do lote de 900 m²',
+    title: 'Marcenaria Anexa (Locada)',
+    subtitle: 'Contrato de locação ativo no terreno de 900 m²',
     role: 'Zero Carry Cost imediato',
     details:
-      'Área anexa já alugada gerando fluxo de caixa recorrente desde o primeiro dia. Absorve custos fixos de manutenção e IPTU enquanto o investidor aprova projeto de incorporação ou negocia rede âncora.',
-  },
-];
-
-const INVESTMENT_THESES: Array<{
-  number: string;
-  title: string;
-  subtitle: string;
-  variant: 'vertical' | 'stripmall' | 'renda';
-  metrics: string;
-  body: string;
-  bullets: string[];
-}> = [
-  {
-    number: '01',
-    title: 'Incorporação Vertical Mista',
-    subtitle: 'Embasamento comercial + torre residencial de alto giro',
-    variant: 'vertical',
-    metrics: 'Terreno 900 m² · Eixo Central · Demanda anual + turística',
-    body: 'Terreno plano de 900 m² raro no miolo urbano consolidado de Penha. Permite projetar lojas térreas voltadas para a Av. Antônio J. Tavares somadas a pavimentos de apartamentos ou studios atendendo moradores permanentes e demanda do Beto Carrero World.',
-    bullets: [
-      'Liquidez elevada de lojas térreas no corredor bancário',
-      'Proximidade a pé da Prefeitura (300 m) e Orla Central (300 m)',
-      'Receita ativa no terreno reduz custo de carrego durante aprovação',
-    ],
-  },
-  {
-    number: '02',
-    title: 'Strip Mall & Rede Âncora (Built-to-Suit)',
-    subtitle: 'Farmácias, agências, clínicas ou atacarejo de bairro',
-    variant: 'stripmall',
-    metrics: 'Frente comercial ampla · Estacionamento frontal · Contratos atípicos',
-    body: 'A testada voltada à principal avenida central favorece implantação horizontal rápida para grandes redes de varejo nacional, farmácias de grande porte ou centro médico com recuo de vagas diretas na porta.',
-    bullets: [
-      'Capex controlado com rápido prazo de obra e locação',
-      'Localização em frente ao fluxo bancário e comercial consolidado',
-      'Potencial de contratos de longo prazo com inquilinos AAA',
-    ],
-  },
-  {
-    number: '03',
-    title: 'Operação Comercial + Renda Patrimonial',
-    subtitle: 'Exploração imediata com Zero Carry Cost e valorização do m²',
-    variant: 'renda',
-    metrics: 'R$ 5.000 / m² · 3 frentes de monetização no mesmo imóvel',
-    body: 'Para investidores patrimoniais ou operadores varejistas que buscam caixa imediato e reserva de terra estratégica (land banking) em um dos municípios que mais crescem no Litoral Norte catarinense.',
-    bullets: [
-      'Continuidade operacional ou locação do salão do Mercado Vila',
-      'Locação ativa da marcenaria anexa garantindo carrego coberto',
-      'Casa superior pronta para uso próprio ou renda complementar',
-    ],
+      'Espaço anexo dentro do terreno de 900 m² com contrato de locação ativo gerando renda mensal imediata (Zero Carry Cost para cobertura de custos fixos e IPTU).',
   },
 ];
 
@@ -228,7 +172,6 @@ export const DealRoomMemorandum: React.FC<DealRoomMemorandumProps> = ({
   onReplayDroneFlight,
 }) => {
   const [heroMediaMode, setHeroMediaMode] = useState<'split' | 'satellite' | 'streetview'>('split');
-  const [activeModule, setActiveModule] = useState<PropertyModuleId>('mercado');
 
   // Simulador de composição da proposta (R$ 4.500.000 · máximo 1 apto 3 quartos + saldo em dinheiro)
   const [includeApartment, setIncludeApartment] = useState<boolean>(false);
@@ -299,7 +242,7 @@ export const DealRoomMemorandum: React.FC<DealRoomMemorandumProps> = ({
             Mercado Vila
           </a>
 
-          {/* Zona 2: 5 links limpos em linha única */}
+          {/* Zona 2: links limpos em linha única */}
           <nav
             aria-label="Seções do memorando executivo"
             className="hidden lg:flex items-center gap-6 text-xs font-medium text-[#C8C3BA]"
@@ -315,12 +258,6 @@ export const DealRoomMemorandum: React.FC<DealRoomMemorandumProps> = ({
               className="hover:text-[#F8F6F0] transition-colors whitespace-nowrap shrink-0"
             >
               Raio-X 900 m²
-            </a>
-            <a
-              href="#teses"
-              className="hover:text-[#F8F6F0] transition-colors whitespace-nowrap shrink-0"
-            >
-              Teses
             </a>
             <a
               href="#mapa-economico"
@@ -502,7 +439,7 @@ export const DealRoomMemorandum: React.FC<DealRoomMemorandumProps> = ({
           </div>
         </section>
 
-        {/* SEÇÃO 02: RAIO-X DOS 900 m² (PLANTA E CORTE TÉCNICO SVG + MÓDULOS INTERATIVOS) */}
+        {/* SEÇÃO 02: RAIO-X DO ATIVO (COMPOSIÇÃO FÍSICA ATUAL DO IMÓVEL) */}
         <section id="raio-x" className="py-20 sm:py-24 border-t border-white/8">
           <div className="max-w-7xl mx-auto px-5 sm:px-8">
             <div className="max-w-2xl mb-10">
@@ -510,127 +447,40 @@ export const DealRoomMemorandum: React.FC<DealRoomMemorandumProps> = ({
                 <span>02. Raio-X do Ativo</span>
                 <span aria-hidden="true" className="text-white/25">·</span>
                 <span className="text-[#A8A29E]">
-                  Composição Física e Fluxo de Caixa Atual
+                  Composição Física Atual do Imóvel
                 </span>
               </div>
               <h2 className="font-display text-3xl sm:text-5xl font-semibold text-[#F8F6F0] tracking-tight text-balance">
-                Três núcleos integrados nos 900 m² com Zero Carry Cost.
+                Três estruturas físicas reais nos 900 m² do Centro.
               </h2>
               <p className="text-sm sm:text-base text-[#C8C3BA] leading-relaxed mt-3">
-                Clique em cada núcleo na planta técnica ou nos cartões ao lado
-                para inspecionar como o imóvel combina operação comercial
-                consolidada, área residencial superior e renda ativa de locação.
+                Descrição direta e objetiva das três edificações existentes hoje
+                na Av. Antônio J. Tavares, 155, integrando ponto comercial ativo,
+                residência superior e locação em vigor no mesmo lote.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-7">
-                <PropertyXRayBlueprint
-                  activeModule={activeModule}
-                  onSelectModule={setActiveModule}
-                />
-              </div>
-
-              <div className="lg:col-span-5 space-y-3">
-                {ASSET_MODULES.map((mod) => {
-                  const isActive = activeModule === mod.id;
-                  return (
-                    <button
-                      key={mod.id}
-                      type="button"
-                      onClick={() => setActiveModule(mod.id)}
-                      className={`w-full text-left rounded-xl p-5 border transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-[#14141A] border-[#D4AF37]/60'
-                          : 'bg-[#0E0E12] border-white/10 hover:border-white/22'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 text-xs font-mono mb-1.5">
-                        <span className="text-[#D4AF37]">
-                          {mod.index}. {mod.role}
-                        </span>
-                      </div>
-                      <h3 className="text-base sm:text-lg font-semibold text-[#F8F6F0]">
-                        {mod.title}
-                      </h3>
-                      <p className="text-xs text-[#A8A29E] mt-0.5">
-                        {mod.subtitle}
-                      </p>
-                      <p className="text-sm text-[#D6D3CD] leading-relaxed mt-3">
-                        {mod.details}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SEÇÃO 03: AS 3 TESES DE EXPLORAÇÃO (DIAGRAMAS TÉCNICOS LIMPOS, SEM FOTOS FALSAS) */}
-        <section id="teses" className="py-20 sm:py-24 border-t border-white/8">
-          <div className="max-w-7xl mx-auto px-5 sm:px-8">
-            <div className="max-w-2xl mb-12">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#D4AF37] mb-3">
-                <span>03. Teses de Exploração</span>
-                <span aria-hidden="true" className="text-white/25">·</span>
-                <span className="text-[#A8A29E]">
-                  Opcionalidade Real de Desenvolvimento ou Renda
-                </span>
-              </div>
-              <h2 className="font-display text-3xl sm:text-5xl font-semibold text-[#F8F6F0] tracking-tight text-balance">
-                Três caminhos estratégicos para extrair valor do terreno.
-              </h2>
-              <p className="text-sm sm:text-base text-[#C8C3BA] leading-relaxed mt-3">
-                Sem promessas ilustrativas desconectadas da realidade física:
-                cada tese abaixo é representada por seu esquema técnico de
-                implantação sobre o lote de 900 m² na Av. Antônio J. Tavares,
-                155.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {INVESTMENT_THESES.map((thesis, idx) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {EXISTING_STRUCTURES.map((item) => (
                 <article
-                  key={thesis.number}
-                  className={`rounded-xl border border-white/10 bg-[#0E0E12] p-6 flex flex-col justify-between ${
-                    idx === 0 ? 'lg:col-span-12' : 'lg:col-span-6'
-                  }`}
+                  key={item.id}
+                  className="rounded-xl p-6 border border-white/10 bg-[#0E0E12] flex flex-col justify-between"
                 >
-                  <div
-                    className={
-                      idx === 0
-                        ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-center'
-                        : 'space-y-5'
-                    }
-                  >
-                    <div className={idx === 0 ? 'lg:col-span-5' : ''}>
-                      <ThesisTechnicalDiagram variant={thesis.variant} />
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-xs font-mono mb-3">
+                      <span className="text-[#D4AF37] font-semibold">
+                        {item.index}. {item.role}
+                      </span>
                     </div>
-
-                    <div className={idx === 0 ? 'lg:col-span-7' : ''}>
-                      <div className="text-xs font-mono text-[#D4AF37] mb-2">
-                        {thesis.number}. {thesis.metrics}
-                      </div>
-                      <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#F8F6F0] leading-tight">
-                        {thesis.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-[#A8A29E] mt-1">
-                        {thesis.subtitle}
-                      </p>
-                      <p className="text-sm text-[#D6D3CD] leading-relaxed mt-3">
-                        {thesis.body}
-                      </p>
-
-                      <ul className="mt-4 pt-4 border-t border-white/8 space-y-2 text-xs sm:text-sm text-[#E7E5E0]">
-                        {thesis.bullets.map((item) => (
-                          <li key={item} className="flex items-start gap-2.5">
-                            <CheckCircle2 className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    <h3 className="font-display text-2xl font-semibold text-[#F8F6F0] leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-[#A8A29E] mt-1">
+                      {item.subtitle}
+                    </p>
+                    <p className="text-sm text-[#D6D3CD] leading-relaxed mt-4 pt-4 border-t border-white/8">
+                      {item.details}
+                    </p>
                   </div>
                 </article>
               ))}
@@ -638,17 +488,17 @@ export const DealRoomMemorandum: React.FC<DealRoomMemorandumProps> = ({
           </div>
         </section>
 
-        {/* SEÇÃO 04: MAPA ECONÔMICO CRAVADO EM -26.7706744, -48.6437108 */}
+        {/* SEÇÃO 03: MAPA ECONÔMICO CRAVADO EM -26.7706744, -48.6437108 */}
         <EconomicMapSection />
 
-        {/* SEÇÃO 05: CONDIÇÕES COMERCIAIS E SIMULADOR DE COMPOSIÇÃO */}
+        {/* SEÇÃO 04: CONDIÇÕES COMERCIAIS E SIMULADOR DE COMPOSIÇÃO */}
         <section id="condicoes" className="py-20 sm:py-24 border-t border-white/8">
           <div className="max-w-7xl mx-auto px-5 sm:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Termos objetivos da operação */}
               <div className="lg:col-span-6">
                 <div className="flex items-center gap-2 text-xs font-mono text-[#D4AF37] mb-3">
-                  <span>05. Estrutura da Transação</span>
+                  <span>04. Estrutura da Transação</span>
                   <span aria-hidden="true" className="text-white/25">·</span>
                   <span className="text-[#A8A29E]">Termos Comerciais Claros</span>
                 </div>
@@ -817,13 +667,13 @@ export const DealRoomMemorandum: React.FC<DealRoomMemorandumProps> = ({
           </div>
         </section>
 
-        {/* SEÇÃO 06: MESA DE NEGOCIAÇÃO VIA WHATSAPP */}
+        {/* SEÇÃO 05: MESA DE NEGOCIAÇÃO VIA WHATSAPP */}
         <section id="negociacao" className="py-20 sm:py-24 border-t border-white/8">
           <div className="max-w-7xl mx-auto px-5 sm:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-5">
                 <div className="flex items-center gap-2 text-xs font-mono text-[#D4AF37] mb-3">
-                  <span>06. Mesa de Negociação</span>
+                  <span>05. Mesa de Negociação</span>
                   <span aria-hidden="true" className="text-white/25">·</span>
                   <span className="text-[#A8A29E]">Atendimento Direto</span>
                 </div>

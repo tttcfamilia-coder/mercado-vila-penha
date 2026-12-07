@@ -227,7 +227,7 @@ export const EconomicMapSection: React.FC<EconomicMapSectionProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
             <div className="flex items-center gap-2 text-xs text-[#D4AF37] mb-3 font-mono tabular-nums">
-              <span>04. Localização Cravada</span>
+              <span>03. Localização Cravada</span>
               <span aria-hidden="true" className="text-white/25">·</span>
               <span className="text-[#A8A29E]">
                 GPS {MERCADO_VILA_PROPERTY.coords.lat}, {MERCADO_VILA_PROPERTY.coords.lng}
